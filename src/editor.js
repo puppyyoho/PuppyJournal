@@ -21,6 +21,16 @@ input:not([type=file]),textarea,select{background:#fffdf8;border:1px solid #c9c7
 .edit{padding:16px;overflow:auto}
 .edit>label,.heading{display:block;font-weight:600;margin:13px 0 5px}
 .edit>label:first-child{margin-top:0}
+#study-library{margin:14px 0 10px;padding:10px 12px;background:#f0f1e9;border:1px solid #d5d9cd;border-radius:8px;font-size:14px}
+#study-library summary{font-weight:600;color:#354d41;cursor:pointer}
+.study-fields,.study-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.study-fields label{min-width:0}
+.study-fields label:last-child{grid-column:1/-1}
+.study-fields select{display:block;min-width:0;padding:6px 4px;margin:3px 0 0;text-overflow:ellipsis}
+.study-preview{margin:10px 0 3px;line-height:1.65;overflow-wrap:anywhere}
+#study-library a{color:#3e604f;font-size:13px;text-underline-offset:3px}
+.study-actions button{padding:7px 3px}
+#study-library [role=status]:not(:empty){display:block;color:#405947;margin-top:7px;font-size:13px}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .styles button{padding:7px 3px;border-left:5px solid var(--swatch);background:var(--paper)}
 .styles button[aria-pressed=true]{outline:2px solid #445b4e;outline-offset:-2px;font-weight:bold}

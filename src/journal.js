@@ -1,4 +1,5 @@
 import { editorMarkup } from './editor.js';
+import { noteGroups } from './literary-notes.js';
 import { literaryImages } from './literary-images.js';
 
 const assetUrl = name => new URL('../assets/' + name, import.meta.url).href;
@@ -956,6 +957,80 @@ function musicSelectionSnapshot(snapshot) {
   function newTravelEdition(){return {...newEdition(),chapter:'01',pullQuote:''}}
   function newMailEdition(){const now=new Date();return {...newEdition(),chapter:now.getFullYear()+' 年 '+(now.getMonth()+1)+' 月 '+now.getDate()+' 日'}}
   function newEdition(){return {bookName:'',chapter:'',startPage:'1'}}
+  function studyLibrary(notes){
+    const library=make('details');
+    library.id='study-library';
+    library.open=true;
+    const count=noteGroups.reduce((total,group)=>total+group.notes.length,0);
+    library.append(make('summary','文学注释库 · '+count+' 条'));
+    const fields=make('div');
+    fields.className='study-fields';
+    function choice(id,label,options){
+      const select=make('select');
+      select.id='study-'+id;
+      const caption=make('label',label);
+      caption.append(select);
+      fields.append(caption);
+      for(const name of options)select.append(make('option',name));
+      return select;
+    }
+    const theme=choice('theme','主题',noteGroups.map(group=>group.theme));
+    const format=choice('format','格式',['简短书目','文学解读']);
+    const work=choice('work','文献',[]);
+    const preview=make('p'),source=make('a','查看出处 ↗');
+    preview.className='study-preview';
+    source.target='_blank';
+    source.rel='noopener noreferrer';
+    const status=make('small');
+    status.setAttribute('role','status');
+    const actions=make('div');
+    actions.className='study-actions';
+    const currentGroup=()=>noteGroups[theme.selectedIndex].notes;
+    function lineFor(item){
+      return format.selectedIndex===0?item.citation:item.comment+' 参见：'+item.citation;
+    }
+    function showNote(){
+      const item=currentGroup()[work.selectedIndex];
+      preview.textContent=lineFor(item);
+      source.href=item.source;
+      status.textContent='';
+    }
+    function listWorks(){
+      work.replaceChildren();
+      for(const item of currentGroup())work.append(make('option',item.title+' · '+item.citation));
+      work.selectedIndex=0;
+      showNote();
+    }
+    function insert(random){
+      const group=currentGroup();
+      const existing=notes.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      if(random){
+        const unused=group.filter(item=>!existing.includes(lineFor(item)));
+        if(!unused.length){status.textContent='本主题的当前格式已全部插入。';return}
+        work.selectedIndex=group.indexOf(unused[Math.floor(Math.random()*unused.length)]);
+        showNote();
+      }
+      const line=lineFor(group[work.selectedIndex]);
+      const previous=existing.indexOf(line);
+      if(previous!==-1){status.textContent='这条注释已在 ['+(previous+1)+']。';return}
+      const separator=notes.value&&!notes.value.endsWith('\n')?'\n':'';
+      const next=notes.value+separator+line;
+      if(next.length>notes.maxLength){status.textContent='超过 4000 字，请先精简篇末注释。';return}
+      notes.value=next;
+      notes.dispatchEvent(new host.Event('input',{bubbles:true}));
+      notes.scrollTop=notes.scrollHeight;
+      status.textContent='已插入 ['+(existing.length+1)+']，可在正文中用此编号引用。';
+    }
+    const add=miniButton('插入注释',null,()=>insert(false));
+    add.className='primary';
+    actions.append(add,miniButton('随机插入','从所选主题随机插入一条注释',()=>insert(true)));
+    theme.onchange=listWorks;
+    format.onchange=work.onchange=showNote;
+    notes.addEventListener('input',()=>{status.textContent=''});
+    library.append(fields,preview,source,actions,status);
+    listWorks();
+    return library;
+  }
   function printControls(){
     const panel=make('div');panel.id='print-edition-fields';panel.hidden=true;
     el('title').after(panel);
@@ -963,7 +1038,7 @@ function musicSelectionSnapshot(snapshot) {
     notes.id='study-notes';notes.rows=3;notes.maxLength=4000;notes.placeholder='每行一条，按顺序编号';
     notes.oninput=()=>{draft.studyPage.notes=notes.value;changed()};notesRow.append(notes);
     const guide=make('small','小节独占一行，如「2.1 从自然到景观」。正文里的 [1]、[2] 会排成上标。');
-    guide.id='study-guide';panel.append(notesRow,guide);
+    guide.id='study-guide';panel.append(studyLibrary(notes),notesRow,guide);
     const sidebar=make('label','页边引文'),quote=make('textarea');
     quote.id='print-pullQuote';quote.rows=3;quote.maxLength=100;quote.placeholder='可留空，按回车分行';
     quote.oninput=()=>{draft.marginTravel.pullQuote=quote.value;changed()};
@@ -996,8 +1071,13 @@ function musicSelectionSnapshot(snapshot) {
     for(const key of ['bookName','chapter'])el('print-'+key).value=fields[key];
     el('print-bookName').parentElement.hidden=!mode.book;
     el('print-bookName').previousElementSibling.textContent=draft.style==='foldMail'?'寄信地':draft.style==='mountainMail'?'信件编号（可留空）':draft.style==='marginTravel'?'页眉短题':['blueChapter','slantChapter'].includes(draft.style)?'分部名称':'书名';
-    const notes=el('study-notes');notes.parentElement.hidden=el('study-guide').hidden=draft.style!=='studyPage';
-    if(draft.style==='studyPage')notes.value=fields.notes;
+    const notes=el('study-notes');
+    const library=el('study-library');
+    library.hidden=notes.parentElement.hidden=el('study-guide').hidden=draft.style!=='studyPage';
+    if(draft.style==='studyPage'&&notes.value!==fields.notes){
+      notes.value=fields.notes;
+      library.querySelector('[role="status"]').textContent='';
+    }
     const quote=el('print-pullQuote');
     quote.parentElement.hidden=el('print-quote-help').hidden=draft.style!=='marginTravel';
     if(draft.style==='marginTravel')quote.value=fields.pullQuote;
@@ -6264,7 +6344,7 @@ function migrateTaobao(old){
     on(doc,'scroll',()=>{if(selectionValue)queuePick()},{capture:true,passive:true});
     on(host,'resize',()=>{if(selectionValue)queuePick()});
     if(doc.fonts)on(doc.fonts,'loadingdone',()=>{if(dialog?.open)schedulePreview()});
-    return Object.freeze({version:'5.55.0',open,registerTemplate});
+    return Object.freeze({version:'5.56.0',open,registerTemplate});
   }catch(error){
     dispose();
     throw error;
