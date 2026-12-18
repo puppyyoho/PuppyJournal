@@ -31,6 +31,11 @@ input:not([type=file]),textarea,select{background:#fffdf8;border:1px solid #c9c7
 #study-library a{color:#3e604f;font-size:13px;text-underline-offset:3px}
 .study-actions button{padding:7px 3px}
 #study-library [role=status]:not(:empty){display:block;color:#405947;margin-top:7px;font-size:13px}
+#study-note-list:not(:empty){margin:4px 0 10px;font-size:13px}
+#study-note-list>div{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #deded5}
+#study-note-list strong{margin-right:auto;color:#405947}
+#study-note-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#study-note-list button{flex:none;min-height:34px;padding:4px 8px;color:#824336}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .styles button{padding:7px 3px;border-left:5px solid var(--swatch);background:var(--paper)}
 .styles button[aria-pressed=true]{outline:2px solid #445b4e;outline-offset:-2px;font-weight:bold}

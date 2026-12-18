@@ -957,6 +957,40 @@ function musicSelectionSnapshot(snapshot) {
   function newTravelEdition(){return {...newEdition(),chapter:'01',pullQuote:''}}
   function newMailEdition(){const now=new Date();return {...newEdition(),chapter:now.getFullYear()+' 年 '+(now.getMonth()+1)+' 月 '+now.getDate()+' 日'}}
   function newEdition(){return {bookName:'',chapter:'',startPage:'1'}}
+  function saveStudyNotes(notes,undo){
+    draft.studyPage.notes=notes.value;
+    el('study-library').querySelector('[role="status"]').textContent='';
+    renderStudyNoteList(notes,undo);
+    changed();
+  }
+  function renderStudyNoteList(notes,undo){
+    const list=el('study-note-list'),lines=notes.value.split('\n');
+    list.replaceChildren();
+    function remove(index){
+      const previous=notes.value;
+      const next=index===undefined?'':lines.filter((_,i)=>i!==index).join('\n');
+      notes.value=next.trim()?next:'';
+      saveStudyNotes(notes,previous);
+    }
+    const bar=make('div');
+    let count=0;
+    lines.forEach((line,index)=>{
+      if(!line.trim())return;
+      const row=make('div'),label=make('span','['+(++count)+'] '+line.trim());
+      label.title=line.trim();
+      row.append(label,miniButton('删除','删除第 '+count+' 条注释',()=>remove(index)));
+      list.append(row);
+    });
+    if(count||undo){
+      bar.append(make('strong',count?'已添加 '+count+' 条':'已清空注释'));
+      if(undo)bar.append(miniButton('撤销删除',null,()=>{
+        notes.value=undo;
+        saveStudyNotes(notes);
+      }));
+      if(count>1)bar.append(miniButton('清空注释',null,()=>remove()));
+      list.prepend(bar);
+    }
+  }
   function studyLibrary(notes){
     const library=make('details');
     library.id='study-library';
@@ -1017,7 +1051,7 @@ function musicSelectionSnapshot(snapshot) {
       const next=notes.value+separator+line;
       if(next.length>notes.maxLength){status.textContent='超过 4000 字，请先精简篇末注释。';return}
       notes.value=next;
-      notes.dispatchEvent(new host.Event('input',{bubbles:true}));
+      saveStudyNotes(notes);
       notes.scrollTop=notes.scrollHeight;
       status.textContent='已插入 ['+(existing.length+1)+']，可在正文中用此编号引用。';
     }
@@ -1026,7 +1060,6 @@ function musicSelectionSnapshot(snapshot) {
     actions.append(add,miniButton('随机插入','从所选主题随机插入一条注释',()=>insert(true)));
     theme.onchange=listWorks;
     format.onchange=work.onchange=showNote;
-    notes.addEventListener('input',()=>{status.textContent=''});
     library.append(fields,preview,source,actions,status);
     listWorks();
     return library;
@@ -1036,9 +1069,10 @@ function musicSelectionSnapshot(snapshot) {
     el('title').after(panel);
     const notesRow=make('label','篇末注释'),notes=make('textarea');
     notes.id='study-notes';notes.rows=3;notes.maxLength=4000;notes.placeholder='每行一条，按顺序编号';
-    notes.oninput=()=>{draft.studyPage.notes=notes.value;changed()};notesRow.append(notes);
+    notes.oninput=()=>saveStudyNotes(notes);notesRow.append(notes);
+    const noteList=make('div');noteList.id='study-note-list';
     const guide=make('small','小节独占一行，如「2.1 从自然到景观」。正文里的 [1]、[2] 会排成上标。');
-    guide.id='study-guide';panel.append(studyLibrary(notes),notesRow,guide);
+    guide.id='study-guide';panel.append(studyLibrary(notes),notesRow,noteList,guide);
     const sidebar=make('label','页边引文'),quote=make('textarea');
     quote.id='print-pullQuote';quote.rows=3;quote.maxLength=100;quote.placeholder='可留空，按回车分行';
     quote.oninput=()=>{draft.marginTravel.pullQuote=quote.value;changed()};
@@ -1073,9 +1107,10 @@ function musicSelectionSnapshot(snapshot) {
     el('print-bookName').previousElementSibling.textContent=draft.style==='foldMail'?'寄信地':draft.style==='mountainMail'?'信件编号（可留空）':draft.style==='marginTravel'?'页眉短题':['blueChapter','slantChapter'].includes(draft.style)?'分部名称':'书名';
     const notes=el('study-notes');
     const library=el('study-library');
-    library.hidden=notes.parentElement.hidden=el('study-guide').hidden=draft.style!=='studyPage';
+    library.hidden=notes.parentElement.hidden=el('study-note-list').hidden=el('study-guide').hidden=draft.style!=='studyPage';
     if(draft.style==='studyPage'&&notes.value!==fields.notes){
       notes.value=fields.notes;
+      renderStudyNoteList(notes);
       library.querySelector('[role="status"]').textContent='';
     }
     const quote=el('print-pullQuote');
@@ -6344,7 +6379,7 @@ function migrateTaobao(old){
     on(doc,'scroll',()=>{if(selectionValue)queuePick()},{capture:true,passive:true});
     on(host,'resize',()=>{if(selectionValue)queuePick()});
     if(doc.fonts)on(doc.fonts,'loadingdone',()=>{if(dialog?.open)schedulePreview()});
-    return Object.freeze({version:'5.56.0',open,registerTemplate});
+    return Object.freeze({version:'5.56.1',open,registerTemplate});
   }catch(error){
     dispose();
     throw error;
