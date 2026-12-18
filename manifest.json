@@ -1,0 +1,10 @@
+{
+  "display_name": "嘎嘎手账 · PuppyJournal",
+  "loading_order": 50,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "puppyyoho",
+  "version": "5.55.0",
+  "homePage": "https://github.com/puppyyoho/PuppyJournal"
+}

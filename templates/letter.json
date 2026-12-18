@@ -1,0 +1,95 @@
+{
+  "format": "gaga-journal-template",
+  "version": 1,
+  "name": "页边来信",
+  "style": "custom",
+  "layout": {
+    "margin": 42,
+    "gap": 24,
+    "paper": "#f8f5ec",
+    "rows": [
+      {
+        "cells": [
+          {
+            "weight": 2,
+            "blocks": [
+              {
+                "type": "text",
+                "text": "MARGINALIA",
+                "size": 17,
+                "color": "#3e6456",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "text",
+                "text": "私人通信",
+                "size": 16,
+                "align": "right",
+                "color": "#3e6456"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "blocks": [
+              {
+                "type": "rule",
+                "color": "#3e6456",
+                "height": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "gap": 22,
+        "cells": [
+          {
+            "weight": 1,
+            "padding": 14,
+            "background": "#e5e9df",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "来信人",
+                "size": 15,
+                "color": "#3e6456"
+              },
+              {
+                "type": "byline",
+                "size": 20
+              },
+              {
+                "type": "image",
+                "index": 1,
+                "height": 152,
+                "radius": 3
+              }
+            ]
+          },
+          {
+            "weight": 3,
+            "blocks": [
+              {
+                "type": "title",
+                "size": 39,
+                "bold": true
+              },
+              {
+                "type": "body",
+                "size": 23
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
